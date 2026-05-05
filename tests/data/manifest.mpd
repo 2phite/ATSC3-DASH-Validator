@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<MPD xmlns="urn:mpeg:dash:schema:mpd:2011" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" type="dynamic" profiles="urn:mpeg:dash:profile:isoff-live:2011,urn:mpeg:dash:profile:isoff-broadcast:2015,http://dashif.org/guidelines/dash-atsc-main" availabilityStartTime="2026-04-09T07:50:11Z" publishTime="2026-04-09T13:47:53Z" minimumUpdatePeriod="PT2S" minBufferTime="PT2S" timeShiftBufferDepth="PT24H" suggestedPresentationDelay="PT4S" maxSegmentDuration="PT3S">
+  <UTCTiming schemeIdUri="urn:mpeg:dash:utc:http-iso:2014" value="http://wakeup.dride.io:8443/time"></UTCTiming>
+  <Period id="p0" start="PT0S">
+    <AdaptationSet id="1" contentType="video" mimeType="video/mp4" codecs="hev1.1.6.L120.90" par="16:9" width="1920" height="1080" frameRate="24000/1001" segmentAlignment="true" startWithSAP="1">
+      <Role schemeIdUri="urn:mpeg:dash:role:2011" value="main"></Role>
+      <SegmentTemplate timescale="24000" duration="48048" initialization="init.mp4" media="segment_$Number$.m4s" startNumber="0"></SegmentTemplate>
+      <Representation id="v0" bandwidth="134022" scanType="progressive" sar="1:1"></Representation>
+    </AdaptationSet>
+    <AdaptationSet id="2" contentType="audio" mimeType="audio/mp4" codecs="ac-4.02.01.03" lang="en" audioSamplingRate="48000" segmentAlignment="true" startWithSAP="1">
+      <AudioChannelConfiguration schemeIdUri="urn:mpeg:mpegB:cicp:ChannelConfiguration" value="2"></AudioChannelConfiguration>
+      <Role schemeIdUri="urn:mpeg:dash:role:2011" value="main"></Role>
+      <SegmentTemplate timescale="48000" duration="96096" initialization="audio_init.mp4" media="audio_segment_$Number$.m4s" startNumber="0"></SegmentTemplate>
+      <Representation id="a0" bandwidth="128000"></Representation>
+    </AdaptationSet>
+    <AdaptationSet id="3" contentType="text" mimeType="application/mp4" codecs="stpp.ttml.im1t" lang="en" segmentAlignment="true">
+      <Role schemeIdUri="urn:mpeg:dash:role:2011" value="caption"></Role>
+      <SegmentTemplate timescale="1000" duration="2002" initialization="caption_init_en.mp4" media="caption_en_$Number$.m4s" startNumber="0"></SegmentTemplate>
+      <Representation id="c_en" bandwidth="1000"></Representation>
+    </AdaptationSet>
+    <AdaptationSet id="4" contentType="text" mimeType="application/mp4" codecs="stpp.ttml.im1t" lang="es" segmentAlignment="true">
+      <Role schemeIdUri="urn:mpeg:dash:role:2011" value="subtitle"></Role>
+      <SegmentTemplate timescale="1000" duration="2002" initialization="caption_init_es.mp4" media="caption_es_$Number$.m4s" startNumber="0"></SegmentTemplate>
+      <Representation id="c_es" bandwidth="1000"></Representation>
+    </AdaptationSet>
+    <AdaptationSet id="5" contentType="text" mimeType="application/mp4" codecs="stpp.ttml.im1t" lang="fr" segmentAlignment="true">
+      <Role schemeIdUri="urn:mpeg:dash:role:2011" value="subtitle"></Role>
+      <SegmentTemplate timescale="1000" duration="2002" initialization="caption_init_fr.mp4" media="caption_fr_$Number$.m4s" startNumber="0"></SegmentTemplate>
+      <Representation id="c_fr" bandwidth="1000"></Representation>
+    </AdaptationSet>
+  </Period>
+</MPD>

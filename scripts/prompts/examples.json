@@ -1,0 +1,72 @@
+[
+  {
+    "id": "ATSC-3.1",
+    "name": "ATSC3 profile in @profiles [Sec 3.1]",
+    "category": "ATSC3 Profile",
+    "check_type": "xml",
+    "spec_section": "Section 3.1 - DASH Profile",
+    "spec_quote": "The @profiles attribute shall include http://dashif.org/guidelines/dash-atsc-main",
+    "logic": "XPath for MPD/@profiles, check string contains the ATSC3 profile URI",
+    "severity": "FAIL"
+  },
+  {
+    "id": "ATSC-3.2",
+    "name": "ISO BMFF Broadcast TV Profile signaled [Sec 3.2]",
+    "category": "ATSC3 Profile",
+    "check_type": "xml",
+    "spec_section": "Section 3.2 - ISO BMFF Profile",
+    "spec_quote": "Shall conform to ISO BMFF Broadcast TV Profile as defined in ISO 23009-1 clause 8.11",
+    "logic": "XPath for MPD/@profiles, check it contains urn:mpeg:dash:profile:isoff-broadcast:2015",
+    "severity": "FAIL"
+  },
+  {
+    "id": "ATSC-HEVC-002",
+    "name": "HEVC profile [A/341 Sec 6.2.3]",
+    "category": "ATSC3 HEVC (A/341)",
+    "check_type": "binary",
+    "spec_section": "Section 6.2.3 - Video Codec Constraints",
+    "spec_quote": "Profile shall be Main (general_profile_idc=1) or Main 10 (general_profile_idc=2)",
+    "logic": "Parse hvcC box from init segment, check general_profile_idc is 1 or 2",
+    "severity": "FAIL"
+  },
+  {
+    "id": "ATSC-4.2.1a",
+    "name": "AC-4 codec signaled [Sec 4.2.1]",
+    "category": "ATSC3 Profile",
+    "check_type": "xml",
+    "spec_section": "Section 4.2.1 - Audio Codec",
+    "spec_quote": "Audio shall use AC-4 codec as specified in A/342-2",
+    "logic": "XPath for audio AdaptationSet, check @codecs starts with 'ac-4'",
+    "severity": "FAIL"
+  },
+  {
+    "id": "XVAL-001",
+    "name": "Resolution: init segment matches MPD",
+    "category": "Cross-Validation",
+    "check_type": "mixed",
+    "spec_section": "Cross-validation of MPD and init segment",
+    "spec_quote": "Resolution signaled in init segment (tkhd) shall match MPD @width/@height",
+    "logic": "Parse tkhd box width/height from init segment, compare to MPD video AdaptationSet @width/@height",
+    "severity": "FAIL"
+  },
+  {
+    "id": "DASH-MPD-003",
+    "name": "@type attribute present",
+    "category": "MPD Structure",
+    "check_type": "xml",
+    "spec_section": "ISO 23009-1 Section 5.3.1.2",
+    "spec_quote": "The @type attribute shall be present and set to 'static' or 'dynamic'",
+    "logic": "XPath for MPD/@type, check value is 'static' or 'dynamic'",
+    "severity": "FAIL"
+  },
+  {
+    "id": "TIMING-MONO",
+    "name": "tfdt monotonically increasing",
+    "category": "Timing",
+    "check_type": "binary",
+    "spec_section": "ISO 14496-12 Section 8.8.12",
+    "spec_quote": "baseMediaDecodeTime shall increase monotonically across consecutive media segments",
+    "logic": "Parse tfdt from consecutive media segments, verify each value is greater than the previous",
+    "severity": "FAIL"
+  }
+]

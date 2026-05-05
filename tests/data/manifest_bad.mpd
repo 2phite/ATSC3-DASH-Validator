@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<MPD xmlns="urn:mpeg:dash:schema:mpd:2011" type="dynamic" profiles="urn:mpeg:dash:profile:isoff-live:2011" minBufferTime="not-a-duration" timeShiftBufferDepth="INVALID" maxSegmentDuration="PT3S">
+  <Period id="p0" start="PT0S">
+    <AdaptationSet id="1" contentType="video" mimeType="video/mp4" segmentAlignment="true" startWithSAP="9">
+      <SegmentTemplate timescale="24000" duration="48048" initialization="init.mp4" media="segment_$Number$.m4s" startNumber="0"></SegmentTemplate>
+      <Representation id="v0" bandwidth="134022"></Representation>
+    </AdaptationSet>
+  </Period>
+</MPD>

@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ATSC3 DASH Stream Validator</title>
+    <style>
+        :root {
+            --pass: #22c55e;
+            --fail: #ef4444;
+            --warn: #f59e0b;
+            --error: #a855f7;
+            --bg: #0f172a;
+            --surface: #1e293b;
+            --surface-hover: #253348;
+            --text: #e2e8f0;
+            --muted: #94a3b8;
+            --border: #334155;
+            --accent: #3b82f6;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+        }
+        .container { max-width: 1080px; margin: 0 auto; padding: 2rem 1.5rem; }
+
+        /* Header */
+        .header { margin-bottom: 2rem; }
+        .header h1 { font-size: 1.5rem; margin-bottom: 0.15rem; letter-spacing: -0.01em; }
+        .header .subtitle { color: var(--muted); font-size: 0.9rem; }
+
+        /* Input card + tabs */
+        .input-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            margin-bottom: 2rem;
+            overflow: hidden;
+        }
+        .tab-bar {
+            display: flex; border-bottom: 1px solid var(--border);
+        }
+        .tab-btn {
+            flex: 1; padding: 0.7rem 1rem; text-align: center;
+            background: none; border: none; color: var(--muted);
+            font-size: 0.85rem; font-weight: 600; cursor: pointer;
+            border-bottom: 2px solid transparent;
+            transition: color 0.15s, border-color 0.15s;
+        }
+        .tab-btn:hover { color: var(--text); }
+        .tab-btn.active {
+            color: var(--accent); border-bottom-color: var(--accent);
+        }
+        .tab-body { padding: 1.25rem 1.5rem; }
+        .tab-pane { display: none; }
+        .tab-pane.active { display: block; }
+        .tab-pane form {
+            display: flex; gap: 0.75rem; flex-wrap: wrap; align-items: end;
+        }
+        .tab-pane label {
+            font-size: 0.8rem; color: var(--muted); display: block;
+            margin-bottom: 0.25rem; text-transform: uppercase;
+            letter-spacing: 0.04em; font-weight: 500;
+        }
+        .tab-pane input[type="text"] {
+            flex: 1; min-width: 320px;
+            background: var(--bg); border: 1px solid var(--border);
+            border-radius: 4px; padding: 0.55rem 0.75rem;
+            color: var(--text); font-size: 0.9rem;
+            transition: border-color 0.15s;
+        }
+        .tab-pane input[type="text"]:focus {
+            outline: none; border-color: var(--accent);
+        }
+        .tab-pane input[type="file"] {
+            color: var(--muted); font-size: 0.85rem;
+        }
+        .tab-hint {
+            font-size: 0.8rem; color: var(--muted); margin-top: 0.5rem;
+        }
+        .btn {
+            background: var(--accent); color: white; border: none;
+            border-radius: 4px; padding: 0.55rem 1.5rem; cursor: pointer;
+            font-size: 0.9rem; font-weight: 600; transition: background 0.15s;
+        }
+        .btn:hover { background: #2563eb; }
+        .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+        /* Summary bar */
+        .summary {
+            display: flex; gap: 0.75rem; flex-wrap: wrap;
+            margin-bottom: 2rem;
+        }
+        .summary .stat {
+            background: var(--surface); border: 1px solid var(--border);
+            border-radius: 8px; padding: 0.75rem 1.5rem;
+            text-align: center; min-width: 110px; flex: 1;
+        }
+        .stat .num { font-size: 1.75rem; font-weight: 700; line-height: 1.2; }
+        .stat .label {
+            font-size: 0.7rem; color: var(--muted);
+            text-transform: uppercase; letter-spacing: 0.06em;
+            font-weight: 500;
+        }
+        .stat.total .num { color: var(--text); }
+        .stat.pass .num { color: var(--pass); }
+        .stat.fail .num { color: var(--fail); }
+        .stat.warn .num { color: var(--warn); }
+        .stat.error .num { color: var(--error); }
+
+        /* URL display */
+        .url-display {
+            color: var(--muted); font-size: 0.85rem;
+            margin-bottom: 1.25rem; font-family: 'Consolas', 'Monaco', monospace;
+            background: var(--surface); border: 1px solid var(--border);
+            border-radius: 4px; padding: 0.5rem 0.75rem;
+            word-break: break-all;
+        }
+
+        /* Category sections */
+        .category {
+            background: var(--surface); border: 1px solid var(--border);
+            border-radius: 8px; margin-bottom: 1rem; overflow: hidden;
+        }
+        .category-header {
+            display: flex; justify-content: space-between;
+            align-items: center; padding: 0.75rem 1rem;
+            cursor: pointer; user-select: none;
+            transition: background 0.1s;
+        }
+        .category-header:hover { background: var(--surface-hover); }
+        .category-title {
+            font-size: 0.95rem; font-weight: 600;
+        }
+        .category-counts {
+            display: flex; gap: 0.75rem; font-size: 0.8rem;
+            font-weight: 500;
+        }
+        .category-counts .c-pass { color: var(--pass); }
+        .category-counts .c-fail { color: var(--fail); }
+        .category-counts .c-warn { color: var(--warn); }
+        .category-chevron {
+            color: var(--muted); font-size: 0.75rem;
+            transition: transform 0.2s; margin-left: 0.75rem;
+        }
+        .category.collapsed .category-chevron { transform: rotate(-90deg); }
+        .category.collapsed .category-body { display: none; }
+
+        .category-body { border-top: 1px solid var(--border); }
+
+        table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+        th {
+            text-align: left; padding: 0.5rem 0.75rem; color: var(--muted);
+            border-bottom: 1px solid var(--border); font-weight: 500;
+            font-size: 0.75rem; text-transform: uppercase;
+            letter-spacing: 0.04em;
+        }
+        tr.rule-row { transition: background 0.1s; }
+        tr.rule-row:hover { background: var(--surface-hover); }
+        td {
+            padding: 0.5rem 0.75rem; border-bottom: 1px solid var(--border);
+            vertical-align: top;
+        }
+        td.status {
+            font-weight: 700; width: 48px; text-align: center;
+            font-size: 0.95rem;
+        }
+        td.status.pass { color: var(--pass); }
+        td.status.fail { color: var(--fail); }
+        td.status.warn { color: var(--warn); }
+        td.status.error { color: var(--error); }
+        td.id {
+            color: var(--muted); white-space: nowrap;
+            font-family: 'Consolas', 'Monaco', monospace;
+            font-size: 0.8rem; width: 180px;
+        }
+        td.name { min-width: 200px; }
+        td.value {
+            color: var(--muted); font-family: 'Consolas', 'Monaco', monospace;
+            font-size: 0.8rem; max-width: 260px; word-break: break-all;
+        }
+        td.ref { color: var(--muted); font-size: 0.8rem; max-width: 300px; }
+
+        /* Detail row */
+        tr.detail-row td {
+            padding: 0.25rem 0.75rem 0.5rem 0.75rem;
+            border-bottom: 1px solid var(--border);
+            font-size: 0.8rem; color: var(--fail);
+            font-family: 'Consolas', 'Monaco', monospace;
+        }
+        tr.detail-row.warn-detail td { color: var(--warn); }
+
+        .error-msg {
+            background: #7f1d1d; color: #fca5a5;
+            padding: 1rem; border-radius: 8px; margin-bottom: 1.25rem;
+            font-size: 0.9rem;
+        }
+        .info-msg {
+            background: #1e3a5f; color: #93c5fd;
+            padding: 0.75rem 1rem; border-radius: 8px; margin-bottom: 1.25rem;
+            font-size: 0.85rem; line-height: 1.5;
+            border: 1px solid #2563eb33;
+        }
+        .info-msg strong { color: #bfdbfe; }
+
+        /* Loading spinner */
+        .loading {
+            display: none; align-items: center; gap: 0.75rem;
+            margin-bottom: 1.5rem; color: var(--muted); font-size: 0.9rem;
+        }
+        .loading.active { display: flex; }
+        .spinner {
+            width: 20px; height: 20px; border: 2px solid var(--border);
+            border-top-color: var(--accent); border-radius: 50%;
+            animation: spin 0.6s linear infinite;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        /* Footer */
+        .footer {
+            margin-top: 3rem; padding-top: 1.5rem;
+            border-top: 1px solid var(--border);
+            color: var(--muted); font-size: 0.75rem;
+            text-align: center;
+        }
+        .footer a { color: var(--accent); text-decoration: none; }
+        .footer a:hover { text-decoration: underline; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>ATSC3 DASH Stream Validator</h1>
+            <p class="subtitle">Validate DASH streams against ATSC 3.0 / DASH-IF IOP specifications</p>
+        </div>
+
+        <div class="input-card">
+            <div class="tab-bar">
+                <button class="tab-btn{% if not active_tab or active_tab == 'url' %} active{% endif %}" onclick="switchTab('url')" type="button">Validate by URL</button>
+                <button class="tab-btn{% if active_tab == 'upload' %} active{% endif %}" onclick="switchTab('upload')" type="button">Upload MPD File</button>
+            </div>
+            <div class="tab-body">
+                <div class="tab-pane{% if not active_tab or active_tab == 'url' %} active{% endif %}" id="tab-url">
+                    <form id="form-url" method="post" action="/" enctype="multipart/form-data">
+                        <div style="flex:1;">
+                            <label for="url">MPD URL</label>
+                            <input type="text" id="url" name="url" value="http://wakeup.dride.io:8443/manifest.mpd">
+                        </div>
+                        <button type="submit" class="btn">Validate</button>
+                    </form>
+                    <p class="tab-hint">Fetches the MPD and its media segments for full validation including binary checks.</p>
+                </div>
+                <div class="tab-pane{% if active_tab == 'upload' %} active{% endif %}" id="tab-upload">
+                    <form id="form-upload" method="post" action="/" enctype="multipart/form-data">
+                        <div>
+                            <label for="file">MPD File</label>
+                            <input type="file" id="file" name="file" accept=".mpd,.xml">
+                        </div>
+                        <button type="submit" class="btn">Validate</button>
+                    </form>
+                    <p class="tab-hint">Validates MPD XML structure only. Binary segment checks will be skipped.</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="loading" id="loading">
+            <div class="spinner"></div>
+            <span>Validating&hellip; this may take a moment if segments are being fetched.</span>
+        </div>
+
+        {% if error %}
+        <div class="error-msg">{{ error }}</div>
+        {% endif %}
+
+        {% if report %}
+        {% if report.url %}
+        <div class="url-display">{{ report.url }}</div>
+        {% endif %}
+
+        {% if segments_available is defined and not segments_available %}
+        <div class="info-msg">
+            <strong>Note:</strong> Binary segment checks (HEVC, Segment Structure, Timing,
+            Codec, Cross-Validation) are shown as <strong>WARN</strong> because segment
+            data could not be fetched. This happens when validating an uploaded file rather
+            than a URL. To run the full check suite, validate via URL so the server can
+            fetch and inspect the actual media segments.
+        </div>
+        {% endif %}
+
+        <div class="summary">
+            <div class="stat total">
+                <div class="num">{{ report.total }}</div>
+                <div class="label">Total</div>
+            </div>
+            <div class="stat pass">
+                <div class="num">{{ report.passed }}</div>
+                <div class="label">Pass</div>
+            </div>
+            <div class="stat fail">
+                <div class="num">{{ report.failed }}</div>
+                <div class="label">Fail</div>
+            </div>
+            <div class="stat warn">
+                <div class="num">{{ report.warnings }}</div>
+                <div class="label">Warn</div>
+            </div>
+            <div class="stat error">
+                <div class="num">{{ report.errors }}</div>
+                <div class="label">Error</div>
+            </div>
+        </div>
+
+        {% for cat in report.categories %}
+        {% set ns = namespace(p=0, f=0, w=0) %}
+        {% for r in cat.results %}
+            {% if r.status.value == "PASS" %}{% set ns.p = ns.p + 1 %}
+            {% elif r.status.value == "FAIL" %}{% set ns.f = ns.f + 1 %}
+            {% elif r.status.value == "WARN" %}{% set ns.w = ns.w + 1 %}
+            {% endif %}
+        {% endfor %}
+        <div class="category{% if ns.f == 0 and ns.w == 0 %} collapsed{% endif %}">
+            <div class="category-header" onclick="this.parentElement.classList.toggle('collapsed')">
+                <span class="category-title">{{ cat.category }}</span>
+                <span style="display:flex;align-items:center;">
+                    <span class="category-counts">
+                        {% if ns.p %}<span class="c-pass">{{ ns.p }} pass</span>{% endif %}
+                        {% if ns.f %}<span class="c-fail">{{ ns.f }} fail</span>{% endif %}
+                        {% if ns.w %}<span class="c-warn">{{ ns.w }} warn</span>{% endif %}
+                    </span>
+                    <span class="category-chevron">&#9660;</span>
+                </span>
+            </div>
+            <div class="category-body">
+                <table>
+                    <thead>
+                        <tr>
+                            <th></th>
+                            <th>ID</th>
+                            <th>Name</th>
+                            <th>Value</th>
+                            <th>Reference</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for r in cat.results %}
+                        <tr class="rule-row">
+                            <td class="status {{ r.status.value | lower }}">
+                                {% if r.status.value == "PASS" %}&#10003;
+                                {% elif r.status.value == "FAIL" %}&#10007;
+                                {% elif r.status.value == "WARN" %}&#9888;
+                                {% else %}&#9889;{% endif %}
+                            </td>
+                            <td class="id">{{ r.id }}</td>
+                            <td class="name">{{ r.name }}</td>
+                            <td class="value">{{ r.value or "" }}</td>
+                            <td class="ref">{{ r.reference }}</td>
+                        </tr>
+                        {% if r.detail %}
+                        <tr class="detail-row{% if r.status.value == 'WARN' %} warn-detail{% endif %}">
+                            <td></td>
+                            <td colspan="4">{{ r.detail }}</td>
+                        </tr>
+                        {% endif %}
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        {% endfor %}
+        {% endif %}
+
+        <div class="footer">
+            141 rules &middot; ATSC 3.0 / DASH-IF IOP &middot;
+            Built with <a href="https://github.com/2phite/ATSC3-DASH-Validator/blob/main/NARRATIVE.md" target="_blank">human + AI</a>
+        </div>
+    </div>
+
+    <script>
+        function switchTab(tab) {
+            document.querySelectorAll('.tab-btn').forEach(function(b, i) {
+                b.classList.toggle('active', (tab === 'url' ? i === 0 : i === 1));
+            });
+            document.getElementById('tab-url').classList.toggle('active', tab === 'url');
+            document.getElementById('tab-upload').classList.toggle('active', tab === 'upload');
+        }
+        document.querySelectorAll('.tab-pane form').forEach(function(form) {
+            form.addEventListener('submit', function() {
+                this.querySelector('.btn').disabled = true;
+                document.getElementById('loading').classList.add('active');
+            });
+        });
+    </script>
+</body>
+</html>
