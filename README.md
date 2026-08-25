@@ -3,7 +3,7 @@
 Validate DASH streams against ATSC 3.0 and DASH-IF IOP specifications.
 
 Built with AI-assisted development (Claude Opus 4.6 + Gemini 2.5 Flash) under
-active human supervision. See [NARRATIVE.md](NARRATIVE.md) for why that
+active human supervision. See [DEVELOPMENT_NARRATIVE.md](DEVELOPMENT_NARRATIVE.md) for why that
 distinction matters.
 
 ---
@@ -112,4 +112,4 @@ tests/
 ## Documentation
 
 - [PROJECT_PLAN.md](PROJECT_PLAN.md) — Architecture, rule inventory, sprint schedule
-- [NARRATIVE.md](NARRATIVE.md) — Why this project exists and what it proves
+- [DEVELOPMENT_NARRATIVE.md](DEVELOPMENT_NARRATIVE.md) — Why this project exists and what it proves
